@@ -465,6 +465,7 @@ serviceAccount:
 
 # Overrides for the Spider subchart's `values.yaml`
 spider:
+  # Orchestrates compression with Spider instead of the compression scheduler and workers.
   enabled: false
   image:
     worker:
