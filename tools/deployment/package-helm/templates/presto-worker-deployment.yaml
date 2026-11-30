@@ -16,6 +16,7 @@ spec:
     metadata:
       annotations:
         checksum/presto-catalog: {{ include "clp.prestoWorkerCatalog" . | sha256sum | quote }}
+        checksum/presto-config: {{ .Values.clpConfig.presto.worker | toJson | sha256sum | quote }}
       labels:
         {{- include "clp.labels" . | nindent 8 }}
         app.kubernetes.io/component: "presto-worker"
