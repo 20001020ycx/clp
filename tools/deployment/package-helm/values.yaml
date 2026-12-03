@@ -380,6 +380,30 @@ clpConfig:
   #     # coordinator sets it for every query; a query's own `SET SESSION` overrides it. Defaults to
   #     # 8192.
   #     preferred_output_batch_rows: 8192
+  #     # Optional: The CLP connector's decoded-split cache, which needs a connector built with it.
+  #     # The worker writes each fully scanned split's output (the rows that matched the query's
+  #     # pushed-down filter, in the query's columns) to an `emptyDir` volume, and replays it when a
+  #     # later scan of the same archive has the same filter and columns. The cache is lost when
+  #     # the pod is replaced. When unset, the connector's defaults apply: off for archives on S3,
+  #     # and on, under the worker's /tmp, for archives on a filesystem.
+  #     decode_cache:
+  #       # Archives are never rewritten, so their output can be cached on S3 too.
+  #       enabled: true
+  #       # Optional: The cache's disk budget, in bytes (`clp.decode-cache`). The volume's size
+  #       # limit is a quarter more. Defaults to 536870912 (512 MiB).
+  #       size_bytes: 536870912
+  #       # Optional: The largest entry, in bytes (`clp.decode-cache-entry-bytes`). A split whose
+  #       # output would be larger isn't cached. Defaults to 4194304 (4 MiB).
+  #       entry_bytes: 4194304
+  #       # Optional: The most entries (`clp.decode-cache-max-entries`). Defaults to 65536.
+  #       max_entries: 65536
+  #       # Optional: How many splits a worker captures at once, 1-64
+  #       # (`clp.decode-cache-concurrent-captures`). Defaults to 16.
+  #       concurrent_captures: 16
+  #       # Optional: Lets a query clear, resize, or log the cache with the `clp.decode_cache_clear`,
+  #       # `clp.decode_cache_bytes` and `clp.decode_cache_stats` session properties
+  #       # (`clp.decode-cache-management-enabled`). Defaults to false.
+  #       management_enabled: false
   #   # Split filter config for Presto CLP connector.
   #   # See https://docs.yscope.com/presto/connector/clp.html#split-filter-config-file
   #   split_filter: {}

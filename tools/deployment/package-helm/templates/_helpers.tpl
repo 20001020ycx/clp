@@ -502,6 +502,62 @@ clp.s3-end-point=https://s3.{{ $s3Config.region_code }}.amazonaws.com
 {{- end }}
 {{- end }}{{/* if eq .type "s3" */}}
 {{- end }}{{/* with .Values.clpConfig.archive_output.storage */}}
+{{- $decodeCache := include "clp.prestoDecodeCache" . | fromJson }}
+{{- if hasKey $decodeCache "enabled" }}
+clp.decode-cache-enabled={{ $decodeCache.enabled }}
+{{- end }}
+{{- if $decodeCache.enabled }}
+clp.decode-cache-dir={{ include "clp.prestoDecodeCacheDir" . }}
+{{- with $decodeCache.size_bytes }}
+clp.decode-cache={{ int64 . }}
+{{- end }}
+{{- with $decodeCache.entry_bytes }}
+clp.decode-cache-entry-bytes={{ int64 . }}
+{{- end }}
+{{- with $decodeCache.max_entries }}
+clp.decode-cache-max-entries={{ int64 . }}
+{{- end }}
+{{- with $decodeCache.concurrent_captures }}
+clp.decode-cache-concurrent-captures={{ int64 . }}
+{{- end }}
+{{- if hasKey $decodeCache "management_enabled" }}
+clp.decode-cache-management-enabled={{ $decodeCache.management_enabled }}
+{{- end }}
+{{- end }}{{/* if $decodeCache.enabled */}}
+{{- end }}
+
+{{/*
+Gets the bundled Presto worker's `decode_cache` settings (the CLP connector's decoded-split cache).
+
+@param {object} . Root template context
+@return {string} The settings as a JSON object; empty when they aren't set
+*/}}
+{{- define "clp.prestoDecodeCache" -}}
+{{- $worker := .Values.clpConfig.presto.worker | default dict }}
+{{- $worker.decode_cache | default dict | toJson }}
+{{- end }}
+
+{{/*
+Gets the directory where the bundled Presto worker keeps the CLP connector's decoded-split cache.
+
+@return {string} The directory's path
+*/}}
+{{- define "clp.prestoDecodeCacheDir" -}}
+/var/cache/clp-decode-cache
+{{- end }}
+
+{{/*
+Gets the size limit of the bundled Presto worker's decoded-split cache volume: the cache's budget
+(`size_bytes`, the connector's default of 512 MiB when unset) plus a quarter, since the budget
+counts only published entries, not the ones being written.
+
+@param {object} . Root template context
+@return {string} The size limit, in bytes
+*/}}
+{{- define "clp.prestoDecodeCacheVolumeSizeLimit" -}}
+{{- $decodeCache := include "clp.prestoDecodeCache" . | fromJson }}
+{{- $budget := int64 ($decodeCache.size_bytes | default 536870912) }}
+{{- add $budget (div $budget 4) }}
 {{- end }}
 
 {{/*

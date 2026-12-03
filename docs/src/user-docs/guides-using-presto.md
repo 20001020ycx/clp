@@ -155,6 +155,31 @@ connector doesn't yet, so until it does, set `image.clpConnector` to a connector
 that does.
 :::
 
+### Decoded-split cache
+
+A CLP connector built with the decoded-split cache can keep each fully scanned archive's output on
+the worker's disk and replay it when a later query scans the same archive with the same pushed-down
+filter and columns. To turn it on, set `clpConfig.presto.worker.decode_cache` (see `values.yaml`
+for its optional settings):
+
+```yaml
+clpConfig:
+  presto:
+    worker:
+      decode_cache:
+        enabled: true
+```
+
+The chart then mounts an `emptyDir` volume for the cache, limited to a quarter more than its budget
+(`size_bytes`, 512 MiB by default), so the cache lasts as long as the worker pod. An entry holds one
+archive's matching rows, and output larger than `entry_bytes` (4 MiB by default) isn't cached. The
+cache is keyed by the archive's path, which is safe because CLP never rewrites an archive.
+
+:::{note}
+The setting requires a connector that has the cache (set `image.clpConnector` to one). With an older
+connector, leave `decode_cache` unset.
+:::
+
 ### Images
 
 The chart runs Presto coordinator and worker images that don't include CLP's connector, and installs

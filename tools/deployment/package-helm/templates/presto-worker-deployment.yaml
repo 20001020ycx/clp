@@ -99,6 +99,10 @@ spec:
             - name: "presto-plugin"
               mountPath: "/opt/presto-server/plugin/clp"
               readOnly: true
+            {{- if (include "clp.prestoDecodeCache" . | fromJson).enabled }}
+            - name: "presto-decode-cache"
+              mountPath: {{ include "clp.prestoDecodeCacheDir" . | quote }}
+            {{- end }}
             {{- if eq .Values.clpConfig.archive_output.storage.type "fs" }}
             - name: {{ include "clp.volumeName" (dict
                 "component_category" "shared-data"
@@ -128,6 +132,11 @@ spec:
           emptyDir: {}
         - name: "presto-plugin"
           emptyDir: {}
+        {{- if (include "clp.prestoDecodeCache" . | fromJson).enabled }}
+        - name: "presto-decode-cache"
+          emptyDir:
+            sizeLimit: {{ include "clp.prestoDecodeCacheVolumeSizeLimit" . | quote }}
+        {{- end }}
         - name: "presto-scripts"
           configMap:
             name: {{ include "clp.fullname" . }}-config
